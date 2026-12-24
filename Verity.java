@@ -10,7 +10,7 @@ public final class Verity {
                 (int) PHRASE_DURATION_MS, SECRET_CLICKS};
     }
 
-    private static final int[] RECORD = {173, 186, 207, 155, 236, 148, 220, 132, 117, 150, 196};
+    private static final int[] RECORD = {216, 149, 24, 136, 173, 206, 14, 181, 39, 212, 37, 182, 168, 198, 204};
 
     public static void main(String[] args) {
         if (args.length != 1 || !args[0].matches("[A-Z]{5}")) {
@@ -26,6 +26,15 @@ public final class Verity {
             int value = Math.floorMod(sample - shift, 256);
             out.append(value >= 33 && value <= 126 ? (char) value : '?');
         }
-        System.out.println(out);
+        if (!out.toString().matches("[A-Za-z0-9_-]+")) {
+            System.out.println("NO SIGNAL");
+            return;
+        }
+        System.out.println("https://youtu.be/" + out.substring(0, 11));
+        StringBuilder mask = new StringBuilder("...........");
+        for (int i = 11; i < n; i++) {
+            mask.setCharAt(1 + 3 * (i - 11), out.charAt(i));
+        }
+        System.out.println("IV / " + mask);
     }
 }
