@@ -10,7 +10,7 @@ public final class AutoCart {
         return new int[]{RANGE, QUEUE_LIMIT, MAX_AGE, steps(true), steps(false), TIMEOUT};
     }
 
-    private static final int[] RECORD = {167, 44, 106, 122, 103, 239, 181};
+    private static final int[] RECORD = {228, 19, 163, 172, 103, 239, 191, 131, 243, 106, 242, 102, 251, 3, 205};
 
     public static void main(String[] args) {
         if (args.length != 1 || !args[0].matches("[A-Z]{5}")) {
@@ -26,6 +26,15 @@ public final class AutoCart {
             int value = Math.floorMod(sample - shift, 256);
             out.append(value >= 33 && value <= 126 ? (char) value : '?');
         }
-        System.out.println(out);
+        if (!out.toString().matches("[A-Za-z0-9_-]+")) {
+            System.out.println("NO SIGNAL");
+            return;
+        }
+        System.out.println("https://youtu.be/" + out.substring(0, 11));
+        StringBuilder mask = new StringBuilder("...........");
+        for (int i = 11; i < n; i++) {
+            mask.setCharAt(0 + 3 * (i - 11), out.charAt(i));
+        }
+        System.out.println("IV / " + mask);
     }
 }
