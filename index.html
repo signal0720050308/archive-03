@@ -3,38 +3,66 @@
 <title>Archive — 03</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e8e1cd;background:radial-gradient(ellipse at 50% 0,#251a15,#090a0b 65%);min-height:100vh;font:16px/1.5 monospace}main{max-width:560px;margin:auto;padding:5vh 20px}header,form,section{display:flex;align-items:center;justify-content:space-between;gap:12px}header,small{font-size:12px;letter-spacing:2px;color:#c5b7a3}b,a{color:#ff7356}svg{display:block;width:90%;max-height:24vh;margin:24px auto}h1{text-align:center;font-size:clamp(23px,6vw,36px);letter-spacing:2px;margin:0}p{text-align:center;color:#c5b7a3;margin:10px 0 32px}button,input{padding:14px 12px;color:inherit;background:#100f0e;border:1px solid #62584d;font:inherit;border-radius:4px}input{min-width:0;width:100%;letter-spacing:4px}button{background:#ff7356;color:#120c09;cursor:pointer;font-weight:bold}section{border-bottom:1px solid #433c34;padding:14px 0;flex-wrap:wrap}a{padding:5px 0}output{display:block;color:#ff9876;margin:12px 0}footer{margin-top:24px;color:#b9ae9f;font:14px/1.5 system-ui}code{letter-spacing:2px}
-</style>
-<main><header>ARCHIVE — 03 <b>● 03301</b></header>
+section{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}section a{display:block}input{letter-spacing:1px}button:disabled{opacity:.5}footer{padding-bottom:32px}h1{font-size:clamp(20px,6vw,32px)}small{display:block;margin-bottom:8px}#clear{background:none;color:#ccc;text-decoration:underline}svg{max-height:17vh}</style>
+<main><header>ARCHIVE — 03 <b>● II / V</b></header>
 <svg viewBox="0 0 360 172" fill="none" stroke="#bca784" aria-hidden="true">
 <circle cx="180" cy="86" r="80" stroke-dasharray="1 5"/><circle cx="180" cy="86" r="65" opacity=".65"/>
 <path d="M12 86H348M180 0V172M35 86Q180 -40 325 86Q180 212 35 86Z"/>
 <circle cx="180" cy="86" r="44" fill="#12110f"/><circle cx="180" cy="86" r="36" stroke-width="8" stroke-dasharray="1 3"/>
 <circle cx="180" cy="86" r="9" stroke="none" fill="#ff5638"/></svg>
 <h1>71 84 69 67 72</h1><p>I + II + III = IV</p>
-<form id="gate"><input id="key" placeholder="A–Z × 5" aria-label="Ключ из пяти букв" required maxlength="5" autocomplete="off" spellcheck="false"><button>Принять</button></form>
+<div id="pick"><label for="files">Выбери вместе три файла .java из распакованной папки. Они останутся на устройстве.</label><br><br><input type="file" id="files" multiple style="font-size:14px;letter-spacing:0"></div><small id="pos" hidden>01 / 05</small>
+<form id="gate" style="display:none"><input id="key" placeholder="Ключ" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ключ"><button id="submit">Принять</button></form>
 <output id="msg" aria-live="polite"></output><div id="signals"></div>
-<footer>У трёх записей один ключ. Сохрани регистр каждого знака.<br>Последние восемь букв откроют <a href="IV.zip" download>IV.zip</a>.</footer></main>
+<footer>Отдельные вкладки для видео. Не закрывай эту страницу до финала. При перезагрузке введи ключи заново.<br><a href="IV.zip" download>IV.zip</a> · ZIP AES <button id="clear" type="button">Сбросить</button></footer></main>
 <script>
-const data=[[[48, 12, 100, 40, 160, 20], [228, 19, 163, 172, 103, 239, 191, 131, 243, 106, 242, 102, 251, 3, 205], 1827393723], [[324, 94650, 6000, 67], [216, 149, 24, 136, 173, 206, 14, 181, 39, 212, 37, 182, 168, 198, 204], -1641755071], [[18, 10, 10, 28, 36], [55, 155, 3, 87, 39, 189, 44, 46, 106, 190, 121, 217, 41, 214], -1399245208]];
-const names=['I · Meridian','II · Echo','III · Parallax'];
-const field=document.querySelector('#key'),list=document.querySelector('#signals'),statusLine=document.querySelector('#msg');
-function read(k){
- list.replaceChildren(); statusLine.textContent='';
- const rows=data.map(([cycle,record],j)=>{
- const n=record.length;
- const raw=record.map((_,i)=>String.fromCharCode((record[[i,n-1-i,(3*i+1)%n][j]]-cycle[i%cycle.length]-(i+1)*k.charCodeAt(i%5))&255)).join('');
- const mask=Array(11).fill('.');
- for(let i=11;i<n;i++) mask[j+3*(i-11)]=raw[i];
- return [raw,mask.join('')];
- });
- const valid=/^[A-Z]{5}$/.test(k)&&rows.every(([s],i)=>/^[a-zA-Z0-9_-]+$/.test(s)&&[...s].reduce((v,x)=>(v*31+x.charCodeAt(0))|0,0)===data[i][2]);
- if(k&&!valid)statusLine.textContent='Нет сигнала';
- rows.forEach(([s,m],i)=>{
- const row=document.createElement('section'),tag=document.createElement(valid?'a':'span'),mask=document.createElement('code');
- tag.textContent=names[i];mask.textContent=valid?'IV / '+m:'···········';
- if(valid){tag.href='https://youtu.be/'+s.slice(0,11);tag.target='_blank';tag.rel='noopener noreferrer'}
- row.append(tag,mask);list.append(row);
- });
+let data=[];
+async function loadFiles(files){
+ const tracks=[];
+ for(const name of ['Meridian.java','Echo.java','Parallax.java']){
+  const file=Array.from(files).find(f=>f.name===name);
+  if(!file)throw Error(name);
+  const text=await file.text();
+  const part=Array.from(text.matchAll(/"([A-Za-z0-9+/=]{80,})"/g),m=>m[1]);
+  if(part.length!==(name==='Parallax.java'?3:1))throw Error(name);
+  tracks.push(...part);
+ }
+ data=tracks;
 }
-document.querySelector('#gate').onsubmit=e=>{e.preventDefault();read(field.value.trim().toUpperCase())};read('');
+const el=id=>document.getElementById(id);
+let stage=0;
+el('files').onchange=async e=>{
+ try{
+  await loadFiles(e.target.files);
+  el('gate').style.display='flex';el('pos').hidden=false;el('pick').hidden=true;el('msg').textContent='';
+ }catch(err){el('msg').textContent='Выбери все три исходника второй редакции вместе. Проверь файл '+err.message}
+};
+async function decode(index,input){
+ const raw=Uint8Array.from(atob(data[index]),c=>c.charCodeAt(0));
+ const s=crypto.subtle;
+ const src=await s.importKey('raw',new TextEncoder().encode(input),'PBKDF2',false,['deriveKey']);
+ const key=await s.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:raw.slice(0,16),iterations:600000},src,{name:'AES-GCM',length:256},false,['decrypt']);
+ const bytes=await s.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},key,raw.slice(28));
+ return new TextDecoder().decode(bytes);
+}
+el('gate').onsubmit=async e=>{
+ e.preventDefault();
+ if(stage>=5||el('submit').disabled)return;
+ if(!window.crypto?.subtle){el('msg').textContent='Браузер не поддерживает Web Crypto в этом режиме. Открой файл в другом браузере или используй Java.';return}
+ el('submit').disabled=true;el('msg').textContent='…';
+ try{
+ const text=await decode(stage,el('key').value.trim());
+ const block=document.createElement('section');
+ if(stage<3){
+ const [url,...rest]=text.split('\n'),a=document.createElement('a');
+ a.href=url;a.textContent=url;a.target='_blank';a.rel='noopener noreferrer';
+ block.append(a,rest.join('\n'));
+ }else block.textContent=text;
+ el('signals').prepend(block);stage++;el('msg').textContent='';el('key').value='';
+ el('pos').textContent=stage===5?'05 / 05 · END':'0'+(stage+1)+' / 05';
+ if(stage===5)el('gate').style.display='none';
+ }catch(err){el('msg').textContent=err.name==='OperationError'?'Нет сигнала. Проверь порядок и регистр.':'Ошибка браузера. Используй Java или другой браузер.'}
+ finally{el('submit').disabled=false}
+};
+el('clear').onclick=()=>{if(confirm('Стереть открытые записи?'))location.reload()};
 </script></html>
