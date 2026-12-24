@@ -10,7 +10,7 @@ public final class Basketball {
                 CROSSOVER_PROTECTION_TICKS, CROSSOVER_COOLDOWN_TICKS};
     }
 
-    private static final int[] RECORD = {18, 162, 86, 159, 251, 228, 123, 34};
+    private static final int[] RECORD = {55, 155, 3, 87, 39, 189, 44, 46, 106, 190, 121, 217, 41, 214};
 
     public static void main(String[] args) {
         if (args.length != 1 || !args[0].matches("[A-Z]{5}")) {
@@ -26,6 +26,15 @@ public final class Basketball {
             int value = Math.floorMod(sample - shift, 256);
             out.append(value >= 33 && value <= 126 ? (char) value : '?');
         }
-        System.out.println(out);
+        if (!out.toString().matches("[A-Za-z0-9_-]+")) {
+            System.out.println("NO SIGNAL");
+            return;
+        }
+        System.out.println("https://youtu.be/" + out.substring(0, 11));
+        StringBuilder mask = new StringBuilder("...........");
+        for (int i = 11; i < n; i++) {
+            mask.setCharAt(2 + 3 * (i - 11), out.charAt(i));
+        }
+        System.out.println("IV / " + mask);
     }
 }
